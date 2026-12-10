@@ -12,6 +12,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 from train_model import (
+    RESULTS_PATH as Q1_RESULTS_PATH,
     FEATURE_COLUMNS,
     RANDOM_BASELINE,
     add_overall_metrics,
@@ -275,17 +276,25 @@ def main():
     data = load_model_data()
     overall_results, season_results, held_out_id_lists = (
         run_all_feature_experiments(data)
-    )
+    ) # type: ignore
 
     verify_shared_held_out_game_ids(held_out_id_lists)
 
-    # Dataset-specific reference values from the verified Q1 run on
-    # this project's model_data.csv. Not used by reusable helpers.
-    verify_against_q1_reference(
-        overall_results,
-        expected_test_games=2076,
-        expected_all_features_correct=1306
-    )
+    # Reference values come from the Q1 results saved by train_model.py,
+    # so the check holds for whichever version of the Kaggle data is used.
+    if os.path.exists(Q1_RESULTS_PATH):
+        q1_results = pd.read_csv(Q1_RESULTS_PATH)
+        verify_against_q1_reference(
+            overall_results,
+            expected_test_games=int(q1_results['test_games'].sum()),
+            expected_all_features_correct=int(
+                q1_results['test_correct'].sum()
+            )
+        )
+    else:
+        print('Skipping Q1 reference check: run train_model.py first to '
+              'create', Q1_RESULTS_PATH)
+        print()
 
     print_feature_comparison_table(overall_results)
     plot_feature_comparison(overall_results)
