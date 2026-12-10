@@ -37,7 +37,7 @@ def plot_home_win_percentage(games):
 
     os.makedirs('figures', exist_ok=True)
     plt.savefig('figures/home_win_percentage.png')
-    #plt.show()
+    # plt.show()
 
     # print('Home win percentage:', round(home_win_pct, 2))
     # print('Away win percentage:', round(away_win_pct, 2))
@@ -69,6 +69,7 @@ def home_win_percentage(games):
     away_win_pct = away_wins / total_games * 100
 
     return home_win_pct, away_win_pct
+
 
 def main():
     games = pd.read_csv('data/Games.csv')
